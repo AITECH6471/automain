@@ -246,7 +246,7 @@ addEventListener('resize',fit);
 const lnk=it=>it.u?`<a href="${esc(it.u)}" target="_blank" rel="noopener">${esc(it.t)}</a>`:esc(it.t);
 const subLnk=it=>it.st&&it.su?`<a class="sub2" href="${esc(it.su)}" target="_blank" rel="noopener">${esc(it.st)}</a>`:'';
 const go=it=>it.u?`<a class="go" href="${esc(it.u)}" target="_blank" rel="noopener">접속 →</a>`:'';
-const meta=(it,n)=>`<span class="meta"><span>만든 사람 <b>${esc(it.o)||'입력 필요'}</b></span><span>관리팀 <b>${esc(it.tm)||'입력 필요'}</b></span><span>관리자 <b>${esc(it.mg)||'입력 필요'}</b></span><span>사용처 <b>${esc(it.w)||NAMES[n-1]}</b></span><span>사용시점 <b>${esc(it.h)||'입력 필요'}</b></span></span>`;
+const meta=(it,n)=>`<span class="meta"><span>만든 사람 <b>${esc(it.o)||'입력 필요'}</b></span><span>관리팀 <b>${esc(it.tm)||'입력 필요'}</b></span><span>관리자 <b>${esc(it.mg)||'입력 필요'}</b></span><span>사용시점 <b>${esc(it.h)||'입력 필요'}</b></span></span>`;
 const opts=s=>Object.keys(L).map(k=>`<option value="${k}"${s===k?' selected':''}>${L[k]}</option>`).join('');
 
 const won=v=>v===''||v==null?'-':Math.round(+v).toLocaleString('ko-KR');
@@ -301,7 +301,7 @@ function panel(){
   const items=D[cur],e=ed>=0?items[ed]:null;
   return `<h3><button type="button" class="mini" data-act="all">← 전체</button><span class="no">${cur}</span>${NAMES[cur-1]} <span class="hint">${L.live} ${liv(cur)} / 전체 ${tot(cur)}</span></h3>
   ${items.length?`<ul class="alist">${items.map((it,i)=>!editMode?`<li><span class="pill ${it.s}">${L[it.s]}</span><span>${i+1}. ${lnk(it)}${subLnk(it)}</span><span>${go(it)}</span>${meta(it,cur)}</li>`:`<li><select class="stsel ${it.s}" data-i="${i}" aria-label="${esc(it.t)} 상태">${opts(it.s)}</select><span>${i+1}. ${lnk(it)}${subLnk(it)}</span><span class="acts"><button type="button" class="mini" data-act="edit" data-i="${i}">수정</button><button type="button" class="mini" data-act="del" data-i="${i}" aria-label="${esc(it.t)} 삭제">삭제</button></span>${meta(it,cur)}</li>`).join('')}</ul>`:`<p class="hint">등록된 자동화가 없습니다.${editMode?' 아래에서 추가하세요.':''}</p>`}
-  ${!editMode?'<p class="hint">만든 사람·관리팀·관리자 등은 "수정 모드"에서 입력합니다.</p>':`<form class="add" autocomplete="off"><input id="f-t" placeholder="자동화 이름" required maxlength="80" aria-label="자동화 이름" value="${e?esc(e.t):''}"><input id="f-u" placeholder="링크 (선택)" aria-label="링크" value="${e?esc(e.u):''}"><input id="f-o" placeholder="만든 사람" aria-label="만든 사람" value="${e?esc(e.o):''}"><input id="f-tm" placeholder="관리팀" aria-label="관리팀" value="${e?esc(e.tm):''}"><input id="f-mg" placeholder="관리자" aria-label="관리자" value="${e?esc(e.mg):''}"><input id="f-w" placeholder="사용처 (비우면 공정명)" aria-label="사용처" value="${e?esc(e.w):''}"><input id="f-h" placeholder="사용시점 (예: 매일 09시)" aria-label="사용시점" value="${e?esc(e.h):''}"><select id="f-s" aria-label="상태">${opts(e?e.s:'live')}</select><button type="submit">${e?'저장':'추가'}</button>${e?'<button type="button" class="mini" data-act="cancel">취소</button>':''}</form>`}`}
+  ${!editMode?'<p class="hint">만든 사람·관리팀·관리자 등은 "수정 모드"에서 입력합니다.</p>':`<form class="add" autocomplete="off"><input id="f-t" placeholder="자동화 이름" required maxlength="80" aria-label="자동화 이름" value="${e?esc(e.t):''}"><input id="f-u" placeholder="링크 (선택)" aria-label="링크" value="${e?esc(e.u):''}"><input id="f-o" placeholder="만든 사람" aria-label="만든 사람" value="${e?esc(e.o):''}"><input id="f-tm" placeholder="관리팀" aria-label="관리팀" value="${e?esc(e.tm):''}"><input id="f-mg" placeholder="관리자" aria-label="관리자" value="${e?esc(e.mg):''}"><input id="f-h" placeholder="사용시점 (예: 매일 09시)" aria-label="사용시점" value="${e?esc(e.h):''}"><select id="f-s" aria-label="상태">${opts(e?e.s:'live')}</select><button type="submit">${e?'저장':'추가'}</button>${e?'<button type="button" class="mini" data-act="cancel">취소</button>':''}</form>`}`}
 
 // 영어 화면: 그린 뒤 글자·속성을 사전으로 바꾼다. 사전에 없는 글(새로 추가한 자동화 이름 등)은 한국어 그대로 남는다.
 let LANG='ko';try{LANG=localStorage.getItem('ax-lang')==='en'?'en':'ko'}catch(e){}
@@ -364,7 +364,7 @@ el.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   if(f.matches('.ai-add')){const g=k=>$('#ai-'+k,el).value.trim(),r=[g('n'),g('q'),g('t'),num(g('p')),g('c'),g('d'),g('u')];if(!r[0])return;if(aiEd>=0)AI[aiEd]=r;else AI.push(r);aiEd=-1;aiPersist();build();return}
   if(f.matches('.pl-add')){const v=k=>$('#pl-'+k,el).value.trim(),n=v('n');if(!n)return;const r=[n,$('#pl-c',el).value,+$('#pl-m',el).value,num(v('p')),v('w'),num(v('a')),v('o'),$('#pl-k',el).value];if(plEd>=0&&PL[plEd][8]==='ai'){PL[plEd][4]=r[4];PL[plEd][5]=r[5]}else if(plEd>=0)PL[plEd]=r;else PL.push(r);plCat=r[1]||plCat;plEd=-1;plPersist();build();return}
   if(f.matches('.add')&&cur){const t=$('#f-t',el).value.trim();if(!t)return;
-    const v={t,u:fixUrl($('#f-u',el).value),s:$('#f-s',el).value,o:$('#f-o',el).value.trim(),tm:$('#f-tm',el).value.trim(),mg:$('#f-mg',el).value.trim(),w:$('#f-w',el).value.trim(),h:$('#f-h',el).value.trim()};
+    const v={t,u:fixUrl($('#f-u',el).value),s:$('#f-s',el).value,o:$('#f-o',el).value.trim(),tm:$('#f-tm',el).value.trim(),mg:$('#f-mg',el).value.trim(),h:$('#f-h',el).value.trim()};
     if(ed>=0)Object.assign(D[cur][ed],v);else D[cur].push({...v,st:'',su:''});
     ed=-1;persist();build()}});
 build();if(!FXM)fxLive();
