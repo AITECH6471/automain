@@ -383,7 +383,7 @@ async function pull(){
     if(ch&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))build();
   }catch(e){}
 }
-pull();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+setTimeout(pull,300);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 </script>
 
 </body></html>
