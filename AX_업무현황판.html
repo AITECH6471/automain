@@ -206,8 +206,8 @@ D=D||fresh();for(let n=1;n<=16;n++)D[n]=D[n]||[];
 try{const j=JSON.parse(localStorage.getItem(FXK));if(j&&j.v>0){FX=j.v;FXD=j.d;FXM=!!j.m}}catch(e){}
 try{const j=JSON.parse(localStorage.getItem(PLK));if(Array.isArray(j))PL=j}catch(e){}
 AI=AI||AI0.map(a=>[...a]);PL=PL||PL0.map(a=>[...a]);
-// 공유 저장(aidb.aitkorea.app → PostgreSQL ax_board). 실패해도 localStorage 로컬 저장은 그대로 동작
-const API='https://aidb.aitkorea.app/api/kv';let TK='';try{TK=localStorage.getItem('ax-tk')||''}catch(e){}
+// 공유 저장(aidb.aitkorea.app → PostgreSQL ax_board). 읽기는 공개, 쓰기는 수정 모드 비밀번호(TK)로만. 실패해도 localStorage 로컬 저장은 그대로 동작
+const API='https://aidb.aitkorea.app/api/kv';let TK='';
 const push=(k,v)=>{if(TK)fetch(API+'/'+k,{method:'PUT',headers:{'x-token':TK},body:JSON.stringify(v)}).catch(()=>{})};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));saveFail=false}catch(e){saveFail=true}push(k,v)};
 const persist=()=>save(KEY,D),aiPersist=()=>{aiSaved=true;save(AIK,AI)},plPersist=()=>save(PLK,PL);
@@ -334,7 +334,7 @@ el.addEventListener('click',e=>{
   const vw=e.target.closest('[data-view]');if(vw){view=vw.dataset.view;build();return}
   const t=e.target.closest('.pt,.rowb,.rb');if(t){cur=cur===+t.dataset.n&&!t.classList.contains('rowb')?0:+t.dataset.n;ed=-1;build();return}
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,i=+a.dataset.i;
-  if(act==='auth'){if(editMode){editMode=false;tab='auto';ed=-1;aiEd=-1;plEd=-1}else authOpen=!authOpen;build();if(authOpen&&!editMode)$('#pw',el).focus();return}
+  if(act==='auth'){if(editMode){editMode=false;TK='';tab='auto';ed=-1;aiEd=-1;plEd=-1}else authOpen=!authOpen;build();if(authOpen&&!editMode)$('#pw',el).focus();return}
   if(act==='authx'){authOpen=false;build();return}
   if(act==='export'){const js=JSON.stringify({ax:1,D,AI,PL,FX:{v:FX,d:FXD,m:FXM}}),nm='AX_현황판_데이터.json';
     (window.claude&&claude.use?claude.use('downloads').catch(()=>null):Promise.resolve(null)).then(dl=>{
@@ -359,7 +359,7 @@ el.addEventListener('click',e=>{
 el.addEventListener('change',e=>{if(e.target.id==='fx'){const f=+e.target.value;if(f>0){FX=f;FXD='직접 입력';FXM=true;fxSave()}build();return}
   const t=e.target.closest('.stsel');if(!t||!cur||!editMode)return;D[cur][+t.dataset.i].s=t.value;persist();build()});
 el.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
-  if(f.matches('.auth')){if($('#pw',el).value===EDIT_PW){editMode=true;authOpen=false;build()}else{$('#pw',el).value='';$('#pwmsg',el).textContent='비밀번호가 맞지 않습니다.';$('#pw',el).focus()}return}
+  if(f.matches('.auth')){if($('#pw',el).value===EDIT_PW){editMode=true;TK=EDIT_PW;authOpen=false;build()}else{$('#pw',el).value='';$('#pwmsg',el).textContent='비밀번호가 맞지 않습니다.';$('#pw',el).focus()}return}
   if(!editMode)return;
   if(f.matches('.ai-add')){const g=k=>$('#ai-'+k,el).value.trim(),r=[g('n'),g('q'),g('t'),num(g('p')),g('c'),g('d'),g('u')];if(!r[0])return;if(aiEd>=0)AI[aiEd]=r;else AI.push(r);aiEd=-1;aiPersist();build();return}
   if(f.matches('.pl-add')){const v=k=>$('#pl-'+k,el).value.trim(),n=v('n');if(!n)return;const r=[n,$('#pl-c',el).value,+$('#pl-m',el).value,num(v('p')),v('w'),num(v('a')),v('o'),$('#pl-k',el).value];if(plEd>=0&&PL[plEd][8]==='ai'){PL[plEd][4]=r[4];PL[plEd][5]=r[5]}else if(plEd>=0)PL[plEd]=r;else PL.push(r);plCat=r[1]||plCat;plEd=-1;plPersist();build();return}
@@ -370,10 +370,8 @@ el.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
 build();if(!FXM)fxLive();
 // 서버 값 가져오기: 서버에 있으면 그걸로 덮고, 없는 키는 내 로컬 값을 올려 시드. 입력 중이면 화면은 건드리지 않음
 async function pull(){
-  if(!TK){TK=prompt('공유 저장소 비밀번호(최초 1회)')||'';if(!TK)return;try{localStorage.setItem('ax-tk',TK)}catch(e){}}
   try{
-    const r=await fetch(API,{headers:{'x-token':TK}});
-    if(r.status===401){TK='';try{localStorage.removeItem('ax-tk')}catch(e){}return}
+    const r=await fetch(API);
     if(!r.ok)return;const S=await r.json();let ch=false;
     const take=(k,cur,set)=>{if(S[k]==null){push(k,cur);return}if(S[k]===JSON.stringify(cur))return;try{set(JSON.parse(S[k]));localStorage.setItem(k,S[k]);ch=true}catch(e){}};
     take(KEY,D,j=>{if(j&&typeof j==='object'){for(let n=1;n<=16;n++)j[n]=j[n]||[];D=j}});

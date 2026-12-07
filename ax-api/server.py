@@ -29,8 +29,7 @@ def auth(t):
     if t != E_['AX_TOKEN']: raise HTTPException(401)
 
 @app.get('/api/kv')
-def all_(x_token: str = Header('')):
-    auth(x_token)
+def all_():
     with db() as c, c.cursor() as cur:
         cur.execute('SELECT k,v FROM kv')
         return dict(cur.fetchall())
