@@ -3,7 +3,7 @@ import os
 import psycopg2
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse
 
 for ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env'), encoding='utf-8'):
     k, _, v = ln.strip().partition('=')
@@ -23,7 +23,7 @@ app.add_middleware(CORSMiddleware, allow_origins=['https://aitech6471.github.io'
 
 @app.get('/', include_in_schema=False)
 def home():
-    return RedirectResponse('https://aitech6471.github.io/automain/')
+    return FileResponse(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'AX_업무현황판.html'), headers={'Cache-Control': 'no-cache'})
 
 def auth(t):
     if t != E_['AX_TOKEN']: raise HTTPException(401)
