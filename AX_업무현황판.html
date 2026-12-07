@@ -206,7 +206,10 @@ D=D||fresh();for(let n=1;n<=16;n++)D[n]=D[n]||[];
 try{const j=JSON.parse(localStorage.getItem(FXK));if(j&&j.v>0){FX=j.v;FXD=j.d;FXM=!!j.m}}catch(e){}
 try{const j=JSON.parse(localStorage.getItem(PLK));if(Array.isArray(j))PL=j}catch(e){}
 AI=AI||AI0.map(a=>[...a]);PL=PL||PL0.map(a=>[...a]);
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));saveFail=false}catch(e){saveFail=true}};
+// 공유 저장(aidb.aitkorea.app → PostgreSQL ax_board). 실패해도 localStorage 로컬 저장은 그대로 동작
+const API='https://aidb.aitkorea.app/api/kv';let TK='';try{TK=localStorage.getItem('ax-tk')||''}catch(e){}
+const push=(k,v)=>{if(TK)fetch(API+'/'+k,{method:'PUT',headers:{'x-token':TK},body:JSON.stringify(v)}).catch(()=>{})};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));saveFail=false}catch(e){saveFail=true}push(k,v)};
 const persist=()=>save(KEY,D),aiPersist=()=>{aiSaved=true;save(AIK,AI)},plPersist=()=>save(PLK,PL);
 
 const $=(s,r=document)=>r.querySelector(s);
@@ -302,7 +305,7 @@ function panel(){
 
 // 영어 화면: 그린 뒤 글자·속성을 사전으로 바꾼다. 사전에 없는 글(새로 추가한 자동화 이름 등)은 한국어 그대로 남는다.
 let LANG='ko';try{LANG=localStorage.getItem('ax-lang')==='en'?'en':'ko'}catch(e){}
-const EN={'고객선 개발':'Customer Development','견적서 제출 및 수주':'Quotation & Order Winning','제품개발 신기술 개발':'Product & Technology Development','고객사 생산 발주접수':'Customer PO Intake','완제품재고 파악/관리':'FG Inventory Control','생산계획 수립':'Production Planning','자재재고 파악/관리':'Material Inventory Control','자재발주':'Material Purchasing','협력업체':'Suppliers','입고검사':'Incoming Inspection','생산관리':'Production Control','출하검사':'Outgoing Inspection','완제품 관리':'Finished Goods','출하 및 출하 후 품질관리':'Shipping & Post-Shipment Quality','수금업무':'Collections','기타':'Others',
+const EN={'고객선 개발':'New Customer Development','견적서 제출 및 수주':'Quote-to-Order Support','제품개발 신기술 개발':'New Product & Technology Development','고객사 생산 발주접수':'Customer PO Intake','완제품재고 파악/관리':'Finished Goods Inventory Control','생산계획 수립':'Production Planning','자재재고 파악/관리':'Material Inventory Control','자재발주':'Material Purchasing','협력업체':'Suppliers','입고검사':'Incoming Inspection','생산관리':'Production Management','출하검사':'Final Inspection','완제품 관리':'Finished Goods Management','출하 및 출하 후 품질관리':'Shipping & Post-Shipment Quality Control','수금업무':'Payment Collection','기타':'Other',
  '사용중':'Live','구축중':'In Progress','계획중':'Planned','정지중':'Stopped',
  '인보이스·견적 관리 시스템':'Invoice & Quotation Management System','박스·팔레트 적입 수량 계산기':'Box/Pallet Loading Calculator','국가지원사업 자동검토 시스템':'Government Grant Auto-Review System','PDF, STP 파일 변환 시스템':'PDF/STP File Conversion System','도면 등록 자동화 시스템':'Drawing Registration Automation','치수넘버링, 성적서 자동화':'Dimension Numbering & Inspection Report Automation','3세대 OHCL 제작 사양표':'3rd-Gen OHCL Build Spec Sheet','BOM 자동화 시스템':'BOM Automation System','AIT도서관':'AIT Library','출하계획 자동화':'Shipment Planning Automation','생산계획 자동화':'Production Planning Automation','자재발주 자동화':'Material Ordering Automation','클레임 청구 자동화':'Claim Billing Automation','P검토서 자동화':'P-Review Sheet Automation','공정문서 관리 시스템':'Process Document Management System','설비관리 시스템':'Equipment Management System','현장용':'Shop Floor','부적합품관리대장':'Nonconformance Register','모바일':'Mobile','기능불량 분석 웹페이지':'Functional Defect Analysis','작업자 출퇴근 관리 자동화':'Worker Attendance Automation','시트':'Sheet','출하성적서 자동화 시스템':'Shipping Inspection Report Automation','파렛트 포장 시각화 및 CBM 계산 툴':'Pallet Packing Visualizer & CBM Calculator','QR 출석 시스템':'QR Attendance System','교육관리시스템(LMS)':'Learning Management System (LMS)','APAS 자동화':'APAS Automation','암묵지-형식지':'Tacit-to-Explicit Knowledge','사무자동화 등록 관리 시스템':'Office Automation Registry','사출 런너 폐기물처리 자동화':'Injection Runner Waste Automation','ESG 관리 프로그램':'ESG Management Program','소화기 소환전 점검':'Fire Extinguisher Inspection',
  'AIT AX 현황판':'AIT AX Dashboard','데이터 내보내기':'Export Data','데이터 가져오기':'Import Data','수정 모드 끝내기':'Exit Edit Mode','수정 모드':'Edit Mode','업무 자동화 현황':'Automation Status','상태 필터':'Status filter','전체 자동화(건)':'Total Automations','전체 현황':'Overview','공정별 자동화':'Automation by process','보기 방식':'View','바둑판':'Grid','톱니바퀴':'Gears','공정을 누르면 오른쪽에 상세가 나옵니다':'Select a process to see details','상태 비율':'Status ratio','눌러서 공정 보기':'click to open process','없음':'None','공정 타일을 누르면 앱 목록이 나옵니다.':'Select a process tile to see its apps.','접속 →':'Open →','만든 사람·관리팀·관리자 등은 "수정 모드"에서 입력합니다.':'Owner details are entered in Edit Mode.','등록된 자동화가 없습니다.':'No automations registered.','만든 사람':'Created by','관리팀':'Managing team','관리자':'Manager','사용처':'Used in','사용시점':'When used','입력 필요':'TBD','전체':'All','자동화':'automations'};
@@ -365,6 +368,22 @@ el.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
     if(ed>=0)Object.assign(D[cur][ed],v);else D[cur].push({...v,st:'',su:''});
     ed=-1;persist();build()}});
 build();if(!FXM)fxLive();
+// 서버 값 가져오기: 서버에 있으면 그걸로 덮고, 없는 키는 내 로컬 값을 올려 시드. 입력 중이면 화면은 건드리지 않음
+async function pull(){
+  if(!TK){TK=prompt('공유 저장소 비밀번호(최초 1회)')||'';if(!TK)return;try{localStorage.setItem('ax-tk',TK)}catch(e){}}
+  try{
+    const r=await fetch(API,{headers:{'x-token':TK}});
+    if(r.status===401){TK='';try{localStorage.removeItem('ax-tk')}catch(e){}return}
+    if(!r.ok)return;const S=await r.json();let ch=false;
+    const take=(k,cur,set)=>{if(S[k]==null){push(k,cur);return}if(S[k]===JSON.stringify(cur))return;try{set(JSON.parse(S[k]));localStorage.setItem(k,S[k]);ch=true}catch(e){}};
+    take(KEY,D,j=>{if(j&&typeof j==='object'){for(let n=1;n<=16;n++)j[n]=j[n]||[];D=j}});
+    take(AIK,AI,j=>{if(Array.isArray(j)){AI=j;aiSaved=true}});
+    take(PLK,PL,j=>{if(Array.isArray(j))PL=j});
+    take(FXK,{v:FX,d:FXD,m:FXM},j=>{if(j&&j.v>0){FX=j.v;FXD=j.d;FXM=!!j.m}});
+    if(ch&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))build();
+  }catch(e){}
+}
+pull();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 </script>
 
 </body></html>
