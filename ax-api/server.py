@@ -3,6 +3,7 @@ import os
 import psycopg2
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 for ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env'), encoding='utf-8'):
     k, _, v = ln.strip().partition('=')
@@ -19,6 +20,10 @@ with db() as c, c.cursor() as cur:
 
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=['https://aitech6471.github.io'], allow_methods=['GET', 'PUT'], allow_headers=['*'])
+
+@app.get('/', include_in_schema=False)
+def home():
+    return RedirectResponse('https://aitech6471.github.io/automain/')
 
 def auth(t):
     if t != E_['AX_TOKEN']: raise HTTPException(401)
