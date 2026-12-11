@@ -219,8 +219,8 @@ const tot=n=>D[n].length,liv=n=>D[n].filter(i=>i.s==='live').length;
 const all=()=>Object.values(D).flat();
 const cnt=()=>{const c={all:0,live:0,build:0,off:0,plan:0};all().forEach(i=>{c.all++;c[i.s]++});return c};
 
-// 수정 권한: 비밀번호를 맞게 입력해야 수정 모드가 켜진다. 이 화면(HTML)만으로는 보안이 되지 않는다(소스 보기로 확인 가능). 임시 잠금장치.
-const EDIT_PW='ait1234';
+// 수정 권한: 비밀번호는 서버(AX_TOKEN)가 확인한다. 이 파일에는 비밀번호를 적지 않는다.
+const EDIT_PW_CHECK='https://aidb.aitkorea.app/api/kv/_auth';
 let cur=0,ed=-1,aiEd=-1,plEd=-1,plCat='AI 구독',flt='all',tab='auto',view='grid',editMode=false,authOpen=false;
 const el=$('#app');
 
@@ -359,7 +359,9 @@ el.addEventListener('click',e=>{
 el.addEventListener('change',e=>{if(e.target.id==='fx'){const f=+e.target.value;if(f>0){FX=f;FXD='직접 입력';FXM=true;fxSave()}build();return}
   const t=e.target.closest('.stsel');if(!t||!cur||!editMode)return;D[cur][+t.dataset.i].s=t.value;persist();build()});
 el.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
-  if(f.matches('.auth')){if($('#pw',el).value===EDIT_PW){editMode=true;TK=EDIT_PW;authOpen=false;build()}else{$('#pw',el).value='';$('#pwmsg',el).textContent='비밀번호가 맞지 않습니다.';$('#pw',el).focus()}return}
+  if(f.matches('.auth')){const pw=$('#pw',el).value,fail=m=>{$('#pw',el).value='';$('#pwmsg',el).textContent=m;$('#pw',el).focus()};
+    // 없는 키(_auth)로 PUT: 서버가 비밀번호를 먼저 검사 → 틀리면 401, 맞으면 404 (저장되는 것 없음)
+    fetch(EDIT_PW_CHECK,{method:'PUT',headers:{'x-token':pw}}).then(r=>{if(r.status===404){editMode=true;TK=pw;authOpen=false;build()}else fail(r.status===401?'비밀번호가 맞지 않습니다.':'서버 오류 ('+r.status+')')}).catch(()=>fail('서버에 연결할 수 없습니다.'));return}
   if(!editMode)return;
   if(f.matches('.ai-add')){const g=k=>$('#ai-'+k,el).value.trim(),r=[g('n'),g('q'),g('t'),num(g('p')),g('c'),g('d'),g('u')];if(!r[0])return;if(aiEd>=0)AI[aiEd]=r;else AI.push(r);aiEd=-1;aiPersist();build();return}
   if(f.matches('.pl-add')){const v=k=>$('#pl-'+k,el).value.trim(),n=v('n');if(!n)return;const r=[n,$('#pl-c',el).value,+$('#pl-m',el).value,num(v('p')),v('w'),num(v('a')),v('o'),$('#pl-k',el).value];if(plEd>=0&&PL[plEd][8]==='ai'){PL[plEd][4]=r[4];PL[plEd][5]=r[5]}else if(plEd>=0)PL[plEd]=r;else PL.push(r);plCat=r[1]||plCat;plEd=-1;plPersist();build();return}
